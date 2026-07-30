@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卡萨帝油烟机新品首发看板</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js"></script>
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f4f5f7;--panel:#fff;--ink:#1a1f2b;--muted:#7a8194;--line:#e6e8ee;
+    --prep:#3d5afe;--promo:#7b4dff;--push:#e8720c;
+    --green:#1faa59;--amber:#e8a13a;--red:#e2543c;
+    --shadow:0 1px 3px rgba(20,25,40,.08),0 4px 14px rgba(20,25,40,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;padding:22px 26px 60px}
+  h1{font-size:22px;letter-spacing:-.3px}
+  .sub{color:var(--muted);font-size:13px;margin-top:3px}
+  header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:16px}
+  .right{display:flex;align-items:center;gap:14px}
+  .countdown{background:linear-gradient(135deg,#1a1f2b,#3a4256);color:#fff;border-radius:13px;padding:10px 18px;text-align:center;box-shadow:var(--shadow);min-width:120px}
+  .countdown .n{font-size:24px;font-weight:800;letter-spacing:-.5px}
+  .countdown .l{font-size:11px;opacity:.75}
+  .tabs{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:11px;box-shadow:var(--shadow)}
+  .tab{border:0;background:transparent;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+  .tab.on{background:var(--ink);color:#fff}
+  /* product switch */
+  .pswitch{display:flex;gap:10px;margin-bottom:18px}
+  .pcard{flex:1;background:var(--panel);border-radius:14px;padding:14px 18px;box-shadow:var(--shadow);cursor:pointer;border:2px solid transparent;transition:.15s;display:flex;align-items:center;gap:14px}
+  .pcard.on{border-color:var(--ink)}
+  .pcard .pt{font-size:16px;font-weight:800}
+  .pcard .pd{font-size:12px;color:var(--muted);margin-top:1px}
+  .pcard .ptag{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:6px;background:#eef1ff;color:var(--prep);display:inline-block;margin-top:5px}
+  .pcard .price{margin-left:auto;text-align:right}
+  .pcard .price .pp{font-size:17px;font-weight:800}
+  .pcard .price .pl{font-size:11px;color:var(--muted)}
+  .view{display:none}.view.on{display:block}
+  .sec{background:var(--panel);border-radius:15px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:16px}
+  .sechd{display:flex;align-items:center;gap:11px;margin-bottom:16px}
+  .badge{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px}
+  .sechd h2{font-size:16px}
+  .sechd .pc{font-size:12px;color:var(--muted)}
+  .sechd .progwrap{margin-left:auto;display:flex;align-items:center;gap:10px;min-width:180px}
+  .sechd .bar{flex:1;height:7px;background:#eceef3;border-radius:5px;overflow:hidden}
+  .sechd .bar i{display:block;height:100%;border-radius:5px}
+  .sechd .pct{font-size:13px;font-weight:700}
+  .track{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+  .track .tlabel{flex:0 0 76px;font-size:11.5px;font-weight:700;color:var(--muted);text-align:right}
+  .track .tl{flex:1;margin:6px 2px}
+  .tl{display:flex;margin:6px 2px 18px;position:relative}
+  .tl .node{flex:1;text-align:center;position:relative;padding-top:20px}
+  .tl .node::before{content:"";position:absolute;top:6px;left:50%;right:-50%;height:2px;background:var(--line)}
+  .tl .node:last-child::before{display:none}
+  .tl .node .dot{position:absolute;top:0;left:50%;transform:translateX(-50%);width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid var(--line)}
+  .tl .node.done .dot{background:var(--green);border-color:var(--green)}
+  .tl .node.done::before{background:var(--green)}
+  .tl .node.now .dot{border-color:var(--push);box-shadow:0 0 0 4px rgba(232,114,12,.15)}
+  .tl .node .d{font-size:11px;color:var(--muted)}
+  .tl .node .t{font-size:11.5px;font-weight:600;margin-top:1px}
+  .tl .node.now .t{color:var(--push)}
+  .tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+  .task{border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:#fbfbfd}
+  .task .tt{font-size:13px;font-weight:600;margin-bottom:8px}
+  .task .row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted)}
+  .st{font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px}
+  .st.todo{background:#eef0f4;color:#6b7280}.st.doing{background:#fbf1e0;color:var(--amber)}.st.done{background:#e7f6ee;color:var(--green)}
+  .who{display:flex;align-items:center;gap:5px}
+  .av{width:19px;height:19px;border-radius:50%;background:#eef1ff;color:var(--prep);font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:8px}
+  .kpi{background:var(--panel);border-radius:13px;padding:15px 17px;box-shadow:var(--shadow)}
+  .kpi .n{font-size:23px;font-weight:700;letter-spacing:-.5px}
+  .kpi .l{font-size:12px;color:var(--muted);margin-top:2px}
+  .kpi .dd{font-size:11px;margin-top:6px;font-weight:600}
+  .up{color:var(--green)}
+  .dashsec{font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.5px;margin:20px 2px 12px;display:flex;align-items:center;gap:8px}
+  .dashsec::before{content:"";width:4px;height:15px;border-radius:3px;background:var(--push)}
+  .dashsec.promo::before{background:var(--promo)}
+  .note{background:#fff7ec;border:1px solid #f4dcae;color:#8a6414;font-size:12px;padding:10px 14px;border-radius:11px;margin-bottom:16px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .panel{background:var(--panel);border-radius:13px;padding:16px 18px;box-shadow:var(--shadow)}
+  .panel h4{font-size:14px;margin-bottom:2px}.panel .ph{font-size:12px;color:var(--muted);margin-bottom:12px}
+  .cwrap{position:relative;height:240px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:11px}
+  .win{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:5px;background:#e7f6ee;color:var(--green)}
+  .rs{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:6px}
+  .rs.todo{background:#eef0f4;color:#6b7280}.rs.filed{background:#eaf0ff;color:#3d5afe}
+  .rs.subm{background:#f0eaff;color:#7b4dff}.rs.rev{background:#fbf1e0;color:#c98a1e}.rs.live{background:#e7f6ee;color:#1faa59}
+  .rgrp{font-weight:800;color:var(--ink);background:#f6f7f9}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-bottom:12px}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  @media(max-width:820px){.grid2{grid-template-columns:1fr}.pswitch{flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>卡萨帝油烟机 · 新品首发看板</h1>
+    <div class="sub" id="subline">准备工作 · 宣传 · 推广（预售）</div>
+  </div>
+  <div class="right">
+    <div class="countdown"><div class="n" id="cd">—</div><div class="l" id="cdl">距首发</div></div>
+    <div class="tabs">
+      <button class="tab on" data-v="prog">📋 首发进度</button>
+      <button class="tab" data-v="dash">📈 数据看板</button>
+    </div>
+  </div>
+</header>
+
+<div class="pswitch" id="pswitch"></div>
+
+<div class="view on" id="prog"></div>
+
+<div class="view" id="dash">
+  <div class="note">📌 数据看板为示例框架，展示宣传期与推广期需监控的指标。两款新品尚未首发（Q5T 9/28、T5 10/30），首发后接入真实数据即可自动呈现。</div>
+  <div class="dashsec promo">宣传数据 · 素材曝光 &amp; AB 测试</div>
+  <div class="kpis">
+    <div class="kpi"><div class="n">—</div><div class="l">素材总曝光</div><div class="dd">待宣传期</div></div>
+    <div class="kpi"><div class="n">—</div><div class="l">平均点击率</div><div class="dd">待宣传期</div></div>
+    <div class="kpi"><div class="n">—</div><div class="l">在投素材数</div><div class="dd">待宣传期</div></div>
+    <div class="kpi"><div class="n">—</div><div class="l">营销视频进度</div><div class="dd">方案筹备中</div></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h4>素材曝光趋势</h4><div class="ph">示例 · 各素材曝光量(万)</div>
+      <div class="cwrap"><canvas id="expo"></canvas></div></div>
+    <div class="panel"><h4>AB 测试对比</h4><div class="ph">示例 · 素材 A vs B 曝光与点击率</div>
+      <div class="cwrap"><canvas id="ab"></canvas></div></div>
+  </div>
+  <div class="dashsec">推广数据 · 日常推广 &amp; 资源填报</div>
+  <div class="kpis">
+    <div class="kpi"><div class="n">—</div><div class="l">展现量</div><div class="dd">待投放</div></div>
+    <div class="kpi"><div class="n">—</div><div class="l">点击量</div><div class="dd">待投放</div></div>
+    <div class="kpi"><div class="n">—</div><div class="l">费用</div><div class="dd">待投放</div></div>
+    <div class="kpi"><div class="n">—</div><div class="l">成交金额</div><div class="dd">待预售</div></div>
+    <div class="kpi"><div class="n">—</div><div class="l">转化率</div><div class="dd">待预售</div></div>
+    <div class="kpi"><div class="n">—</div><div class="l">ROI</div><div class="dd">目标待定</div></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h4>预售 / 成交走势</h4><div class="ph">示例 · 成交量与成交金额</div>
+      <div class="cwrap"><canvas id="presale"></canvas></div></div>
+    <div class="panel"><h4>广告花费 &amp; 曝光进度</h4><div class="ph">示例 · 每日费用 vs 累计展现</div>
+      <div class="cwrap"><canvas id="ad"></canvas></div></div>
+  </div>
+  <div class="panel" style="margin-top:16px"><h4>日常推广数据（按渠道/产品）</h4>
+    <div class="ph">对齐站内推广表字段 · 每日填报</div>
+    <table><thead><tr><th>渠道</th><th>产品</th><th>展现量</th><th>点击量</th><th>费用</th><th>成交金额</th><th>点击率</th><th>转化率</th><th>ROI</th></tr></thead>
+    <tbody>
+      <tr><td>站内</td><td>Q5T</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td>站内</td><td>T5 灰</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td>站内</td><td>T5 黑</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td>站外</td><td>品牌投放</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    </tbody></table></div>
+  <div class="panel" style="margin-top:16px"><h4>资源填报进度</h4>
+    <div class="ph">对齐资源汇总表 · 按资源类型跟踪填报状态</div>
+    <div class="legend">
+      <span><i style="background:#eef0f4"></i>未填报</span>
+      <span><i style="background:#eaf0ff"></i>已填报</span>
+      <span><i style="background:#f0eaff"></i>已提报</span>
+      <span><i style="background:#fbf1e0"></i>已送审</span>
+      <span><i style="background:#e7f6ee"></i>已上线</span>
+    </div>
+    <table><thead><tr><th>资源类型</th><th>资源明细</th><th>周期</th><th>状态</th></tr></thead>
+    <tbody id="resTbody"></tbody></table></div>
+</div>
+
+<script>
+const resData=[
+  {grp:'首页资源',items:[['启动图','1天','todo'],['APP首焦（bigday当天）','1天','todo'],['爆发PUSH','1天','todo'],['APP默认搜索词','1天','todo'],['活动日历预告Bi展示','1天','todo']]},
+  {grp:'新品频道',items:[['新品频道首焦','1天','todo'],['尖货抽签 one page','1天','todo'],['新品秒杀','2天','todo'],['新品预告','—','todo'],['活动日历主题楼层','即日起','todo']]},
+  {grp:'新媒体',items:[['京东家电家居微博官号','1天','todo'],['京东新品微博','1天','todo'],['京东新品小红书','1天','todo']]},
+  {grp:'新品生态&搜索资源',items:[['黄金流程黑标','30+30天','todo'],['商详页黑腰带','30+30天','todo'],['搜索霸屏','3天','todo'],['搜索固坑加权','7天','todo'],['新品TAB头部氛围','14天','todo'],['类目平铺','30天','todo']]},
+];
+const rsLabel={todo:'未填报',filed:'已填报',subm:'已提报',rev:'已送审',live:'已上线'};
+function renderRes(){
+  const tb=document.getElementById('resTbody');tb.innerHTML='';
+  resData.forEach(g=>{
+    g.items.forEach((it,i)=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td class="rgrp">${i===0?g.grp:''}</td><td>${it[0]}</td><td>${it[1]}</td><td><span class="rs ${it[2]}">${rsLabel[it[2]]}</span></td>`;
+      tb.appendChild(tr);
+    });
+  });
+}
+renderRes();
+</script>
+
+<script>
+const products={
+  Q5T:{name:'Q5T',desc:'全嵌全隐 · 欧式油烟机',tag:'首发 9/28 晚8点',price:'¥4999',priceL:'统一定价',launch:[8,28],
+    sections:[
+      {key:'prep',name:'准备工作',icon:'1',color:'var(--prep)',sub:'上市前进度推进',
+       milestones:[{d:'✓ 已完成',t:'新品建码',s:'done'},{d:'9/10',t:'主图/商详',s:'now'},{d:'9/16',t:'进货',s:''},{d:'9/22',t:'新品上架',s:''},{d:'9/28',t:'进入预售',s:''}],
+       tasks:[
+         {t:'新品建码',st:'done',who:'—',due:'已完成'},
+         {t:'主图与商详包装',st:'doing',who:'—',due:'目标 9/10'},
+         {t:'进货备货',st:'todo',who:'—',due:'9/16'},
+         {t:'新品上架',st:'todo',who:'—',due:'9/22'},
+         {t:'进入预售',st:'todo',who:'—',due:'9/28 晚8'},
+       ]},
+      {key:'promo',name:'宣传',icon:'2',color:'var(--promo)',sub:'素材制作/AB测试 · 营销视频（两线并行）',
+       tracks:[
+         {label:'素材制作',milestones:[{d:'9/1',t:'素材方案',s:''},{d:'9/10',t:'素材制作',s:''},{d:'9/18',t:'AB测试',s:''},{d:'9/25',t:'素材迭代',s:''}]},
+         {label:'营销视频',milestones:[{d:'9/1',t:'视频方案',s:''},{d:'9/14',t:'视频拍摄',s:''}]},
+       ],
+       tasks:[
+         {t:'宣传素材制作与更新',st:'todo',who:'—',due:'9/1–9/25'},
+         {t:'素材 A/B 测试',st:'todo',who:'—',due:'9/18起'},
+         {t:'营销视频方案制定',st:'todo',who:'—',due:'9/1'},
+         {t:'营销视频拍摄',st:'todo',who:'—',due:'9/14'},
+         {t:'素材曝光数据监控',st:'todo',who:'—',due:'宣传期持续'},
+       ]},
+      {key:'push',name:'推广',icon:'3',color:'var(--push)',sub:'预售开启后 · 预售数据 + 广告投放',
+       milestones:[{d:'9/28',t:'预售开启',s:''},{d:'9/28',t:'广告上线',s:''},{d:'9/28起',t:'花费/曝光监控',s:''},{d:'10/8',t:'预售复盘',s:''}],
+       tasks:[
+         {t:'预售数据监控',st:'todo',who:'—',due:'9/28起'},
+         {t:'广告投放花费监控',st:'todo',who:'—',due:'9/28起'},
+         {t:'广告曝光进度监控',st:'todo',who:'—',due:'9/28起'},
+         {t:'投放优化与预算调配',st:'todo',who:'—',due:'持续'},
+       ]},
+    ]},
+  T5:{name:'T5',desc:'伸缩式欧式油烟机 · 行业全新形态',tag:'首发 10/30 晚8点',price:'灰¥4999 / 黑¥4599',priceL:'双色',launch:[9,30],
+    sections:[
+      {key:'prep',name:'准备工作',icon:'1',color:'var(--prep)',sub:'上市前进度推进',
+       milestones:[{d:'9/20',t:'新品建码',s:'now'},{d:'10/8',t:'主图/商详',s:''},{d:'10/17',t:'进货',s:''},{d:'10/24',t:'新品上架',s:''},{d:'10/30',t:'进入预售',s:''}],
+       tasks:[
+         {t:'新品建码（灰/黑双色）',st:'todo',who:'—',due:'9月中下旬'},
+         {t:'主图与商详包装',st:'todo',who:'—',due:'10/8'},
+         {t:'进货备货',st:'todo',who:'—',due:'10/17'},
+         {t:'新品上架',st:'todo',who:'—',due:'10/24'},
+         {t:'进入预售',st:'todo',who:'—',due:'10/30 晚8'},
+       ]},
+      {key:'promo',name:'宣传',icon:'2',color:'var(--promo)',sub:'素材制作/AB测试 · 营销视频（两线并行）',
+       tracks:[
+         {label:'素材制作',milestones:[{d:'10/3',t:'素材方案',s:''},{d:'10/12',t:'素材制作',s:''},{d:'10/20',t:'AB测试',s:''},{d:'10/27',t:'素材迭代',s:''}]},
+         {label:'营销视频',milestones:[{d:'10/3',t:'视频方案',s:''},{d:'10/16',t:'视频拍摄',s:''}]},
+       ],
+       tasks:[
+         {t:'宣传素材制作与更新',st:'todo',who:'—',due:'10/3–10/27'},
+         {t:'素材 A/B 测试',st:'todo',who:'—',due:'10/20起'},
+         {t:'营销视频方案制定',st:'todo',who:'—',due:'10/3'},
+         {t:'营销视频拍摄',st:'todo',who:'—',due:'10/16'},
+         {t:'素材曝光数据监控',st:'todo',who:'—',due:'宣传期持续'},
+       ]},
+      {key:'push',name:'推广',icon:'3',color:'var(--push)',sub:'预售开启后 · 预售数据 + 广告投放',
+       milestones:[{d:'10/30',t:'预售开启',s:''},{d:'10/30',t:'广告上线',s:''},{d:'10/30起',t:'花费/曝光监控',s:''},{d:'11/9',t:'预售复盘',s:''}],
+       tasks:[
+         {t:'预售数据监控',st:'todo',who:'—',due:'10/30起'},
+         {t:'广告投放花费监控',st:'todo',who:'—',due:'10/30起'},
+         {t:'广告曝光进度监控',st:'todo',who:'—',due:'10/30起'},
+         {t:'投放优化与预算调配',st:'todo',who:'—',due:'持续'},
+       ]},
+    ]},
+};
+let cur='Q5T';
+const stLabel={done:'完成',doing:'进行中',todo:'未开始'};
+function pctOf(sec){return Math.round(sec.tasks.filter(t=>t.st==='done').length/sec.tasks.length*100);}
+
+function renderSwitch(){
+  const w=document.getElementById('pswitch');w.innerHTML='';
+  Object.keys(products).forEach(k=>{
+    const p=products[k];
+    const el=document.createElement('div');el.className='pcard'+(k===cur?' on':'');
+    el.innerHTML=`<div><div class="pt">${p.name}</div><div class="pd">${p.desc}</div><span class="ptag">${p.tag}</span></div>
+      <div class="price"><div class="pp">${p.price}</div><div class="pl">${p.priceL}</div></div>`;
+    el.onclick=()=>{cur=k;renderAll();};
+    w.appendChild(el);
+  });
+}
+function renderProg(){
+  const box=document.getElementById('prog');box.innerHTML='';
+  products[cur].sections.forEach(s=>{
+    const pct=pctOf(s);
+    const el=document.createElement('div');el.className='sec';
+    const mnode=m=>`<div class="node ${m.s}"><div class="dot"></div><div class="d">${m.d}</div><div class="t">${m.t}</div></div>`;
+    let tlHtml;
+    if(s.tracks){
+      tlHtml=s.tracks.map(tr=>`<div class="track"><div class="tlabel">${tr.label}</div><div class="tl">${tr.milestones.map(mnode).join('')}</div></div>`).join('');
+    }else{
+      tlHtml=`<div class="tl">${s.milestones.map(mnode).join('')}</div>`;
+    }
+    const tk=s.tasks.map(t=>`<div class="task"><div class="tt">${t.t}</div>
+      <div class="row"><span class="st ${t.st}">${stLabel[t.st]}</span>
+      <span class="who">${t.due}</span></div></div>`).join('');
+    el.innerHTML=`<div class="sechd">
+        <div class="badge" style="background:${s.color}">${s.icon}</div>
+        <div><h2>${s.name}</h2><div class="pc">${s.sub} · ${s.tasks.filter(t=>t.st==='done').length}/${s.tasks.length} 完成</div></div>
+        <div class="progwrap"><div class="bar"><i style="width:${pct}%;background:${s.color}"></i></div><span class="pct">${pct}%</span></div>
+      </div>
+      ${tlHtml}
+      <div class="tasks">${tk}</div>`;
+    box.appendChild(el);
+  });
+}
+function renderCd(){
+  const p=products[cur];
+  const t=new Date(new Date().getFullYear(),p.launch[0],p.launch[1]);
+  const days=Math.ceil((t-new Date())/864e5);
+  document.getElementById('cd').textContent=(days>=0?days:0)+' 天';
+  document.getElementById('cdl').textContent=`距 ${p.name} 首发`;
+  document.getElementById('subline').textContent=`${p.name} · ${p.desc} · ${p.tag}`;
+}
+function renderAll(){renderSwitch();renderProg();renderCd();}
+renderAll();
+
+let charted=false;
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');document.getElementById(t.dataset.v).classList.add('on');
+  if(t.dataset.v==='dash'&&!charted){charted=true;setTimeout(draw,30);}
+}));
+function draw(){
+  const d=['D1','D2','D3','D4','D5','D6','D7'];
+  new Chart(document.getElementById('expo'),{type:'line',data:{labels:d,datasets:[
+    {label:'主图B',data:[52,61,74,70,82,79,88],borderColor:'#7b4dff',tension:.35},
+    {label:'主图A',data:[48,55,62,58,66,61,68],borderColor:'#3d5afe',tension:.35},
+    {label:'短视频A',data:[40,46,53,50,58,55,60],borderColor:'#e8720c',tension:.35}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}});
+  new Chart(document.getElementById('ab'),{data:{labels:['主图A','主图B','视频A','视频B'],datasets:[
+    {type:'bar',label:'曝光(万)',data:[42,44,31,25],backgroundColor:'#7b4dff66',yAxisID:'y'},
+    {type:'line',label:'点击率%',data:[3.2,4.6,4.1,3.5],borderColor:'#e8720c',tension:.3,yAxisID:'y1'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},
+    scales:{y:{position:'left'},y1:{position:'right',grid:{drawOnChartArea:false},ticks:{callback:v=>v+'%'}}}}});
+  new Chart(document.getElementById('presale'),{data:{labels:d,datasets:[
+    {type:'bar',label:'预售量',data:[1200,1600,2100,1900,2400,2300,2900],backgroundColor:'#e8720c66',yAxisID:'y'},
+    {type:'line',label:'预售额(万)',data:[6,8,10.5,9.5,12,11.5,14.5],borderColor:'#1faa59',tension:.35,yAxisID:'y1'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},
+    scales:{y:{position:'left'},y1:{position:'right',grid:{drawOnChartArea:false}}}}});
+  new Chart(document.getElementById('ad'),{data:{labels:d,datasets:[
+    {type:'bar',label:'每日花费(千)',data:[6,7,9,8,10,9,9],backgroundColor:'#3d5afe66',yAxisID:'y'},
+    {type:'line',label:'累计曝光(万)',data:[26,58,96,138,186,232,281],borderColor:'#e8720c',tension:.35,yAxisID:'y1'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},
+    scales:{y:{position:'left'},y1:{position:'right',grid:{drawOnChartArea:false}}}}});
+}
+</script>
+</body>
+</html>
